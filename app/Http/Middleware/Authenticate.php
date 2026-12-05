@@ -8,10 +8,14 @@ use Illuminate\Http\Request;
 class Authenticate extends Middleware
 {
     /**
-     * Get the path the user should be redirected to when they are not authenticated.
+     * 未ログイン時の遷移先。管理者画面なら管理者ログイン画面、それ以外はログイン画面。
      */
     protected function redirectTo(Request $request): ?string
     {
-        return $request->expectsJson() ? null : route('login');
+        if ($request->expectsJson()) {
+            return null;
+        }
+
+        return $request->is('admin/*') ? '/admin/login' : '/login';
     }
 }

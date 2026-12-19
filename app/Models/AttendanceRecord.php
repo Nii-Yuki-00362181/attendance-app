@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AttendanceRecord extends Model
 {
@@ -68,6 +69,26 @@ class AttendanceRecord extends Model
         $stayMinutes = Carbon::parse($this->clock_in)->diffInMinutes(Carbon::parse($this->clock_out));
 
         return max(0, $stayMinutes - $this->breakMinutes());
+    }
+
+    /**
+     * 出勤・退勤・備考を更新し、休憩を指定の内容で作り直す（管理者の直接修正・申請の承認で使用）。
+     *
+     * @param  array<int, array{break_in: string, break_out: string}>  $breaks
+     */
+    public function applyCorrection(string $clockIn, string $clockOut, ?string $comment, array $breaks): void
+    {
+        DB::transaction(function () use ($clockIn, $clockOut, $comment, $breaks): void {
+            $this->update([
+                'clock_in' => $clockIn,
+                'clock_out' => $clockOut,
+                'comment' => $comment,
+            ]);
+            $this->breaks()->delete();
+            $this->breaks()->createMany($breaks);
+        });
+
+        $this->load('breaks');
     }
 
     protected function totalBreakTime(): Attribute

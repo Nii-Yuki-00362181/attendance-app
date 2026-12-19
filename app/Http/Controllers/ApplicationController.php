@@ -10,11 +10,18 @@ use Illuminate\View\View;
 class ApplicationController extends Controller
 {
     /**
-     * 申請一覧画面を表示する。
+     * 申請一覧画面を表示する。管理者には全ユーザーの申請、一般ユーザーには自分の申請を表示する。
      */
     public function index(Request $request): View
     {
         $user = $request->user();
+
+        if ($user->admin_status) {
+            // Blade が $application->AttendanceRecord で参照するため、同じ名前で eager load する
+            return view('admin.admin-application-list', [
+                'applications' => Application::with(['user', 'AttendanceRecord'])->latest()->get(),
+            ]);
+        }
 
         $formattedApplications = $user->applications()
             ->with('attendanceRecord')

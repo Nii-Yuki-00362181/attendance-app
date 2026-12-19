@@ -6,38 +6,59 @@ use App\Http\Requests\AttendanceCorrectionRequest;
 use App\Models\Application;
 use App\Models\AttendanceRecord;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AttendanceDetailController extends Controller
 {
     /**
-     * 勤怠詳細画面を表示する。承認待ちの申請があれば、申請中の内容を閲覧専用で表示する。
+     * 勤怠詳細画面を表示する。
+     * 管理者には実際の勤怠を、一般ユーザーには承認待ちの申請があれば申請中の内容を閲覧専用で表示する。
      */
-    public function show(int $id): View
+    public function show(Request $request, int $id): View
     {
         $attendanceRecord = AttendanceRecord::with(['user', 'breaks', 'pendingApplication.proposalBreaks'])->findOrFail($id);
         $this->authorize('view', $attendanceRecord);
 
+        if ($request->user()->admin_status) {
+            return view('admin.admin-detail', [
+                'user' => $attendanceRecord->user,
+                'attendanceRecord' => $this->detailData($attendanceRecord),
+            ]);
+        }
+
         return view('user.user-detail', [
             'user' => $attendanceRecord->user,
-            'data' => $this->detailData($attendanceRecord),
+            'data' => $this->userDetailData($attendanceRecord),
         ]);
     }
 
     /**
-     * 修正申請（承認待ち）を作成する。承認待ちの申請がすでにある場合は受け付けない。
+     * 管理者は勤怠を直接修正し、一般ユーザーは修正申請（承認待ち）を作成する。
+     * 一般ユーザーは、承認待ちの申請がすでにある場合は申請できない。
      */
     public function update(AttendanceCorrectionRequest $request, int $id): RedirectResponse
     {
         $attendanceRecord = AttendanceRecord::with('pendingApplication')->findOrFail($id);
         $this->authorize('view', $attendanceRecord);
+        $correction = $request->correction();
+
+        if ($request->user()->admin_status) {
+            $attendanceRecord->applyCorrection(
+                $correction['clock_in'],
+                $correction['clock_out'],
+                $correction['comment'],
+                $correction['breaks'],
+            );
+
+            return redirect("/attendance/{$attendanceRecord->id}");
+        }
 
         if ($attendanceRecord->pendingApplication !== null) {
             return redirect("/attendance/{$attendanceRecord->id}");
         }
-
-        $correction = $request->correction();
 
         DB::transaction(function () use ($attendanceRecord, $correction, $request): void {
             $application = Application::create([
@@ -56,30 +77,62 @@ class AttendanceDetailController extends Controller
     }
 
     /**
-     * 勤怠詳細の Blade に渡す配列を作る。
+     * 勤怠詳細の Blade に渡す、実際の勤怠の配列を作る。
      *
      * @return array<string, mixed>
      */
     private function detailData(AttendanceRecord $attendanceRecord): array
     {
-        $pendingApplication = $attendanceRecord->pendingApplication;
-        $breaks = $pendingApplication?->proposalBreaks ?? $attendanceRecord->breaks;
-
         return [
             'id' => $attendanceRecord->id,
-            'application' => $pendingApplication,
             'year' => $attendanceRecord->date->format('Y年'),
             'date' => $attendanceRecord->date->format('n月j日'),
-            'clock_in' => substr($pendingApplication?->new_clock_in ?? $attendanceRecord->clock_in, 0, 5),
-            'clock_out' => substr($pendingApplication?->new_clock_out ?? $attendanceRecord->clock_out ?? '', 0, 5),
-            'breaks' => $breaks
-                ->map(fn ($break): array => [
-                    'break_in' => substr($break->break_in, 0, 5),
-                    'break_out' => substr($break->break_out ?? '', 0, 5),
-                ])
-                ->values()
-                ->all(),
-            'comment' => $pendingApplication?->comment ?? $attendanceRecord->comment,
+            'clock_in' => $this->formatTime($attendanceRecord->clock_in),
+            'clock_out' => $this->formatTime($attendanceRecord->clock_out),
+            'breaks' => $this->formatBreaks($attendanceRecord->breaks),
+            'comment' => $attendanceRecord->comment,
         ];
+    }
+
+    /**
+     * 一般ユーザー向けの配列を作る。承認待ちの申請があれば、時刻・休憩・備考を申請中の内容に置き換える。
+     *
+     * @return array<string, mixed>
+     */
+    private function userDetailData(AttendanceRecord $attendanceRecord): array
+    {
+        $pendingApplication = $attendanceRecord->pendingApplication;
+        $detail = [...$this->detailData($attendanceRecord), 'application' => $pendingApplication];
+
+        if ($pendingApplication === null) {
+            return $detail;
+        }
+
+        return [
+            ...$detail,
+            'clock_in' => $this->formatTime($pendingApplication->new_clock_in),
+            'clock_out' => $this->formatTime($pendingApplication->new_clock_out),
+            'breaks' => $this->formatBreaks($pendingApplication->proposalBreaks),
+            'comment' => $pendingApplication->comment,
+        ];
+    }
+
+    /**
+     * @return array<int, array{break_in: string, break_out: string}>
+     */
+    private function formatBreaks(Collection $breaks): array
+    {
+        return $breaks
+            ->map(fn ($break): array => [
+                'break_in' => $this->formatTime($break->break_in),
+                'break_out' => $this->formatTime($break->break_out),
+            ])
+            ->values()
+            ->all();
+    }
+
+    private function formatTime(?string $time): string
+    {
+        return $time === null ? '' : substr($time, 0, 5);
     }
 }

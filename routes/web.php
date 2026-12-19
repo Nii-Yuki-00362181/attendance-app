@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ApplicationApprovalController;
+use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceDetailController;
@@ -15,6 +18,20 @@ Route::prefix('admin')->group(function () {
     });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth');
+
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('/attendance/list', [AdminAttendanceController::class, 'index']);
+        Route::get('/attendance/{id}', [AttendanceDetailController::class, 'show'])->whereNumber('id');
+        Route::get('/attendance/staff/{id}', [StaffController::class, 'attendance'])->whereNumber('id');
+        Route::get('/staff/list', [StaffController::class, 'index']);
+    });
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/stamp_correction_request/approve/{attendance_correct_request_id}', [ApplicationApprovalController::class, 'show'])
+        ->whereNumber('attendance_correct_request_id');
+    Route::post('/stamp_correction_request/approve/{attendance_correct_request_id}', [ApplicationApprovalController::class, 'approve'])
+        ->whereNumber('attendance_correct_request_id');
 });
 
 Route::middleware('auth')->group(function () {

@@ -17,10 +17,7 @@ class AttendanceListService
      */
     public function monthlyRows(User $user, Carbon $month): Collection
     {
-        $recordsByDate = $user->attendanceRecords()
-            ->with('breaks')
-            ->whereBetween('date', [$month->copy()->startOfMonth()->toDateString(), $month->copy()->endOfMonth()->toDateString()])
-            ->get()
+        $recordsByDate = $this->monthlyRecords($user, $month)
             ->keyBy(fn (AttendanceRecord $attendanceRecord): string => $attendanceRecord->date->toDateString());
 
         return collect(CarbonPeriod::create($month->copy()->startOfMonth(), $month->copy()->endOfMonth()))
@@ -40,6 +37,24 @@ class AttendanceListService
     }
 
     /**
+     * 指定月の CSV 出力用の行データを作成する（勤怠のある日だけ。時間の表記は画面に合わせる）。
+     *
+     * @return Collection<int, array{0: string, 1: string, 2: string, 3: string, 4: string}>
+     */
+    public function monthlyCsvRows(User $user, Carbon $month): Collection
+    {
+        return $this->monthlyRecords($user, $month)
+            ->map(fn (AttendanceRecord $attendanceRecord): array => [
+                $attendanceRecord->date->isoFormat('YYYY/MM/DD(ddd)'),
+                $this->formatTime($attendanceRecord->clock_in),
+                $this->formatTime($attendanceRecord->clock_out),
+                $this->formatDuration($attendanceRecord->total_break_time),
+                $this->formatDuration($attendanceRecord->total_time),
+            ])
+            ->values();
+    }
+
+    /**
      * ?date=YYYY-MM の値を月初の日付にする。指定が無い・不正なときは当月。
      */
     public function resolveMonth(?string $month): Carbon
@@ -49,6 +64,34 @@ class AttendanceListService
         }
 
         return now()->startOfMonth();
+    }
+
+    /**
+     * 指定ユーザーの指定月の勤怠を、休憩とあわせて日付順に取得する。
+     *
+     * @return Collection<int, AttendanceRecord>
+     */
+    private function monthlyRecords(User $user, Carbon $month): Collection
+    {
+        return $user->attendanceRecords()
+            ->with('breaks')
+            ->whereBetween('date', [$month->copy()->startOfMonth()->toDateString(), $month->copy()->endOfMonth()->toDateString()])
+            ->orderBy('date')
+            ->get();
+    }
+
+    /**
+     * 'HH:MM' の時間を画面と同じ 'G:i' 表記（例: 01:00 → 1:00）にする。
+     */
+    private function formatDuration(?string $duration): string
+    {
+        if ($duration === null) {
+            return '';
+        }
+
+        [$hours, $minutes] = explode(':', $duration);
+
+        return (int) $hours.':'.$minutes;
     }
 
     private function formatTime(?string $time): string

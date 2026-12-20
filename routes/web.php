@@ -32,6 +32,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->whereNumber('attendance_correct_request_id');
     Route::post('/stamp_correction_request/approve/{attendance_correct_request_id}', [ApplicationApprovalController::class, 'approve'])
         ->whereNumber('attendance_correct_request_id');
+    Route::post('/export', [StaffController::class, 'export']);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

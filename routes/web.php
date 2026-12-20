@@ -34,7 +34,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->whereNumber('attendance_correct_request_id');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('general')->group(function () {
         Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::post('/attendance', [AttendanceController::class, 'store']);

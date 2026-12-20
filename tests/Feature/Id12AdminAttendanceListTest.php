@@ -7,6 +7,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -32,7 +33,8 @@ class Id12AdminAttendanceListTest extends TestCase
         $this->secondUser = User::factory()->create(['name' => '佐藤 花子']);
     }
 
-    public function test_その日になされた全ユーザーの勤怠情報が正確に確認できる(): void
+    #[TestDox('その日になされた全ユーザーの勤怠情報が正確に確認できる')]
+    public function test_all_users_attendance_of_the_day_is_displayed(): void
     {
         $firstRecord = $this->createRecord($this->firstUser, '2026-12-21', '09:00:00', '18:00:00');
         AttendanceBreak::factory()->for($firstRecord)->create(['break_in' => '12:00:00', 'break_out' => '13:00:00']);
@@ -50,7 +52,8 @@ class Id12AdminAttendanceListTest extends TestCase
         $response->assertDontSee('07:07');
     }
 
-    public function test_遷移した際に現在の日付が表示される(): void
+    #[TestDox('遷移した際に現在の日付が表示される')]
+    public function test_current_date_is_displayed_by_default(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin/attendance/list');
 
@@ -58,7 +61,8 @@ class Id12AdminAttendanceListTest extends TestCase
         $response->assertSee('<p class="current-day">2026/12/21</p>', false);
     }
 
-    public function test_前日を押下した時に前の日の勤怠情報が表示される(): void
+    #[TestDox('前日を押下した時に前の日の勤怠情報が表示される')]
+    public function test_previous_day_is_displayed_when_previous_link_is_clicked(): void
     {
         $this->createRecord($this->firstUser, '2026-12-21', '09:00:00', '18:00:00');
         $this->createRecord($this->secondUser, '2026-12-20', '08:20:00', '17:20:00');
@@ -72,7 +76,8 @@ class Id12AdminAttendanceListTest extends TestCase
         $response->assertDontSee('山田 太郎');
     }
 
-    public function test_翌日を押下した時に次の日の勤怠情報が表示される(): void
+    #[TestDox('翌日を押下した時に次の日の勤怠情報が表示される')]
+    public function test_next_day_is_displayed_when_next_link_is_clicked(): void
     {
         $this->createRecord($this->firstUser, '2026-12-21', '09:00:00', '18:00:00');
         $this->createRecord($this->secondUser, '2026-12-22', '08:20:00', '17:20:00');

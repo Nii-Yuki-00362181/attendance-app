@@ -6,6 +6,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -30,7 +31,8 @@ class Id07BreakTest extends TestCase
         AttendanceRecord::factory()->working()->for($this->user)->create(['clock_in' => '09:00:00']);
     }
 
-    public function test_休憩ボタンが正しく機能する(): void
+    #[TestDox('休憩ボタンが正しく機能する')]
+    public function test_break_in_button_works(): void
     {
         $this->actingAs($this->user)->get('/attendance')->assertSee(self::BREAK_IN_BUTTON, false);
 
@@ -39,7 +41,8 @@ class Id07BreakTest extends TestCase
         $this->get('/attendance')->assertSee('<p class="attendance__status--item">休憩中</p>', false);
     }
 
-    public function test_休憩は一日に何回でもできる(): void
+    #[TestDox('休憩は一日に何回でもできる')]
+    public function test_user_can_take_breaks_many_times_a_day(): void
     {
         $this->actingAs($this->user)->post('/attendance', ['action' => 'break_in']);
         $this->post('/attendance', ['action' => 'break_out']);
@@ -47,7 +50,8 @@ class Id07BreakTest extends TestCase
         $this->get('/attendance')->assertSee(self::BREAK_IN_BUTTON, false);
     }
 
-    public function test_休憩戻ボタンが正しく機能する(): void
+    #[TestDox('休憩戻ボタンが正しく機能する')]
+    public function test_break_out_button_works(): void
     {
         $this->actingAs($this->user)->post('/attendance', ['action' => 'break_in']);
 
@@ -58,7 +62,8 @@ class Id07BreakTest extends TestCase
         $this->get('/attendance')->assertSee('<p class="attendance__status--item">出勤中</p>', false);
     }
 
-    public function test_休憩戻は一日に何回でもできる(): void
+    #[TestDox('休憩戻は一日に何回でもできる')]
+    public function test_user_can_end_breaks_many_times_a_day(): void
     {
         $this->actingAs($this->user)->post('/attendance', ['action' => 'break_in']);
         $this->post('/attendance', ['action' => 'break_out']);
@@ -67,7 +72,8 @@ class Id07BreakTest extends TestCase
         $this->get('/attendance')->assertSee(self::BREAK_OUT_BUTTON, false);
     }
 
-    public function test_休憩時刻が勤怠一覧画面で確認できる(): void
+    #[TestDox('休憩時刻が勤怠一覧画面で確認できる')]
+    public function test_break_time_is_displayed_on_attendance_list(): void
     {
         $this->actingAs($this->user)->post('/attendance', ['action' => 'break_in']);
         Carbon::setTestNow('2026-12-21 12:45:00');

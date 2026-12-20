@@ -8,6 +8,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\Concerns\SplitsApplicationListTabs;
 use Tests\TestCase;
 
@@ -34,7 +35,8 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         $this->attendanceRecord = $this->createRecord('2026-12-10');
     }
 
-    public function test_出勤時間が退勤時間より後になっている場合_エラーメッセージが表示される(): void
+    #[TestDox('出勤時間が退勤時間より後になっている場合、エラーメッセージが表示される')]
+    public function test_error_is_displayed_when_clock_in_is_after_clock_out(): void
     {
         $this->assertCorrectionErrorIsShown(
             ['new_clock_in' => '19:00', 'new_clock_out' => '18:00'],
@@ -43,7 +45,8 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         );
     }
 
-    public function test_休憩開始時間が退勤時間より後になっている場合_エラーメッセージが表示される(): void
+    #[TestDox('休憩開始時間が退勤時間より後になっている場合、エラーメッセージが表示される')]
+    public function test_error_is_displayed_when_break_in_is_after_clock_out(): void
     {
         $this->assertCorrectionErrorIsShown(
             ['new_break_in' => ['19:00'], 'new_break_out' => ['19:30']],
@@ -52,7 +55,8 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         );
     }
 
-    public function test_休憩終了時間が退勤時間より後になっている場合_エラーメッセージが表示される(): void
+    #[TestDox('休憩終了時間が退勤時間より後になっている場合、エラーメッセージが表示される')]
+    public function test_error_is_displayed_when_break_out_is_after_clock_out(): void
     {
         $this->assertCorrectionErrorIsShown(
             ['new_break_in' => ['17:00'], 'new_break_out' => ['19:00']],
@@ -61,12 +65,14 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         );
     }
 
-    public function test_備考欄が未入力の場合のエラーメッセージが表示される(): void
+    #[TestDox('備考欄が未入力の場合のエラーメッセージが表示される')]
+    public function test_error_is_displayed_when_comment_is_empty(): void
     {
         $this->assertCorrectionErrorIsShown(['comment' => ''], 'comment', '備考を記入してください');
     }
 
-    public function test_修正申請処理が実行される(): void
+    #[TestDox('修正申請処理が実行される')]
+    public function test_correction_request_is_submitted(): void
     {
         $this->submitCorrection($this->attendanceRecord, ['comment' => '電車遅延のため'])
             ->assertRedirect('/attendance/'.$this->attendanceRecord->id);
@@ -93,7 +99,8 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         $approveResponse->assertSee('承認</button>', false);
     }
 
-    public function test_承認待ちにログインユーザーが行った申請が全て表示されていること(): void
+    #[TestDox('承認待ちにログインユーザーが行った申請が全て表示されていること')]
+    public function test_all_own_pending_requests_are_displayed(): void
     {
         $secondRecord = $this->createRecord('2026-12-11');
         $this->submitCorrection($this->attendanceRecord, ['comment' => '電車遅延のため']);
@@ -108,7 +115,8 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         $this->assertStringContainsString('打刻漏れのため', $pendingTab);
     }
 
-    public function test_承認済みに管理者が承認した修正申請が全て表示されている(): void
+    #[TestDox('承認済みに管理者が承認した修正申請が全て表示されている')]
+    public function test_all_approved_requests_are_displayed(): void
     {
         $secondRecord = $this->createRecord('2026-12-11');
         $this->submitCorrection($this->attendanceRecord, ['comment' => '電車遅延のため']);
@@ -130,7 +138,8 @@ class Id11UserAttendanceCorrectionTest extends TestCase
         $this->assertStringNotContainsString('2026/12/10', $this->pendingTabHtml($response));
     }
 
-    public function test_各申請の詳細を押下すると勤怠詳細画面に遷移する(): void
+    #[TestDox('各申請の詳細を押下すると勤怠詳細画面に遷移する')]
+    public function test_detail_link_opens_attendance_detail(): void
     {
         $this->submitCorrection($this->attendanceRecord, ['comment' => '電車遅延のため']);
         $applicationUrl = url('/application/'.Application::sole()->id);

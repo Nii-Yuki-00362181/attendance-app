@@ -8,6 +8,7 @@ use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\Concerns\SplitsApplicationListTabs;
 use Tests\TestCase;
 
@@ -34,7 +35,8 @@ class Id15AdminApplicationApprovalTest extends TestCase
         $this->secondUser = User::factory()->create(['name' => '佐藤 花子']);
     }
 
-    public function test_承認待ちの修正申請が全て表示されている(): void
+    #[TestDox('承認待ちの修正申請が全て表示されている')]
+    public function test_all_pending_requests_are_displayed(): void
     {
         $this->createCorrectionApplication($this->firstUser, '2026-12-10', '電車遅延のため');
         $this->createCorrectionApplication($this->secondUser, '2026-12-11', '打刻漏れのため');
@@ -52,7 +54,8 @@ class Id15AdminApplicationApprovalTest extends TestCase
         $this->assertStringNotContainsString('客先対応のため', $pendingTab);
     }
 
-    public function test_承認済みの修正申請が全て表示されている(): void
+    #[TestDox('承認済みの修正申請が全て表示されている')]
+    public function test_all_approved_requests_are_displayed(): void
     {
         $this->createCorrectionApplication($this->firstUser, '2026-12-10', '電車遅延のため', approved: true);
         $this->createCorrectionApplication($this->secondUser, '2026-12-11', '打刻漏れのため', approved: true);
@@ -70,7 +73,8 @@ class Id15AdminApplicationApprovalTest extends TestCase
         $this->assertStringNotContainsString('客先対応のため', $approvedTab);
     }
 
-    public function test_修正申請の詳細内容が正しく表示されている(): void
+    #[TestDox('修正申請の詳細内容が正しく表示されている')]
+    public function test_request_detail_is_displayed(): void
     {
         $application = $this->createCorrectionApplication($this->firstUser, '2026-12-10', '電車遅延のため');
         $approveUrl = url('/stamp_correction_request/approve/'.$application->id);
@@ -88,7 +92,8 @@ class Id15AdminApplicationApprovalTest extends TestCase
         $response->assertSee('承認</button>', false);
     }
 
-    public function test_修正申請の承認処理が正しく行われる(): void
+    #[TestDox('修正申請の承認処理が正しく行われる')]
+    public function test_request_is_approved(): void
     {
         $application = $this->createCorrectionApplication($this->firstUser, '2026-12-10', '電車遅延のため');
         $approveUrl = '/stamp_correction_request/approve/'.$application->id;

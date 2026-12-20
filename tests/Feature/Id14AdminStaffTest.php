@@ -7,6 +7,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -29,7 +30,8 @@ class Id14AdminStaffTest extends TestCase
         $this->staff = User::factory()->create(['name' => '山田 太郎', 'email' => 'user1@example.com']);
     }
 
-    public function test_管理者ユーザーが全一般ユーザーの氏名とメールアドレスを確認できる(): void
+    #[TestDox('管理者ユーザーが全一般ユーザーの「氏名」「メールアドレス」を確認できる')]
+    public function test_admin_can_see_names_and_emails_of_all_general_users(): void
     {
         User::factory()->create(['name' => '佐藤 花子', 'email' => 'user2@example.com']);
 
@@ -41,7 +43,8 @@ class Id14AdminStaffTest extends TestCase
         $response->assertDontSee('admin@example.com');
     }
 
-    public function test_ユーザーの勤怠情報が正しく表示される(): void
+    #[TestDox('ユーザーの勤怠情報が正しく表示される')]
+    public function test_staff_attendance_is_displayed(): void
     {
         $attendanceRecord = $this->createRecord('2026-12-10', '09:00:00', '18:30:00');
         AttendanceBreak::factory()->for($attendanceRecord)->create(['break_in' => '12:00:00', 'break_out' => '13:00:00']);
@@ -59,7 +62,8 @@ class Id14AdminStaffTest extends TestCase
         $response->assertDontSee('07:07');
     }
 
-    public function test_前月を押下した時に表示月の前月の情報が表示される(): void
+    #[TestDox('前月を押下した時に表示月の前月の情報が表示される')]
+    public function test_previous_month_is_displayed_when_previous_link_is_clicked(): void
     {
         $this->createRecord('2026-11-10', '08:11:00', '17:11:00');
         $this->createRecord('2026-12-10', '08:12:00', '17:12:00');
@@ -74,7 +78,8 @@ class Id14AdminStaffTest extends TestCase
         $response->assertDontSee('08:12');
     }
 
-    public function test_翌月を押下した時に表示月の翌月の情報が表示される(): void
+    #[TestDox('翌月を押下した時に表示月の翌月の情報が表示される')]
+    public function test_next_month_is_displayed_when_next_link_is_clicked(): void
     {
         $this->createRecord('2026-12-10', '08:12:00', '17:12:00');
         $this->createRecord('2027-01-05', '08:01:00', '17:01:00');
@@ -89,7 +94,8 @@ class Id14AdminStaffTest extends TestCase
         $response->assertDontSee('08:12');
     }
 
-    public function test_詳細を押下すると_その日の勤怠詳細画面に遷移する(): void
+    #[TestDox('詳細を押下すると、その日の勤怠詳細画面に遷移する')]
+    public function test_detail_link_opens_attendance_detail_of_the_day(): void
     {
         $attendanceRecord = $this->createRecord('2026-12-10', '09:00:00', '18:00:00');
         $detailUrl = url('/attendance/'.$attendanceRecord->id);

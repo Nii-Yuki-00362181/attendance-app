@@ -6,6 +6,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -15,7 +16,8 @@ class Id08ClockOutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_退勤ボタンが正しく機能する(): void
+    #[TestDox('退勤ボタンが正しく機能する')]
+    public function test_clock_out_button_works(): void
     {
         Carbon::setTestNow('2026-12-21 18:00:00');
         $user = User::factory()->create();
@@ -28,7 +30,8 @@ class Id08ClockOutTest extends TestCase
         $this->get('/attendance')->assertSee('<p class="attendance__status--item">退勤済</p>', false);
     }
 
-    public function test_退勤時刻が勤怠一覧画面で確認できる(): void
+    #[TestDox('退勤時刻が勤怠一覧画面で確認できる')]
+    public function test_clock_out_time_is_displayed_on_attendance_list(): void
     {
         $user = User::factory()->create();
 

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -14,17 +15,20 @@ class Id01RegisterTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_名前が未入力の場合_バリデーションメッセージが表示される(): void
+    #[TestDox('名前が未入力の場合、バリデーションメッセージが表示される')]
+    public function test_name_required_error_is_displayed(): void
     {
         $this->assertRegisterErrorIsShown(['name' => ''], 'name', 'お名前を入力してください');
     }
 
-    public function test_メールアドレスが未入力の場合_バリデーションメッセージが表示される(): void
+    #[TestDox('メールアドレスが未入力の場合、バリデーションメッセージが表示される')]
+    public function test_email_required_error_is_displayed(): void
     {
         $this->assertRegisterErrorIsShown(['email' => ''], 'email', 'メールアドレスを入力してください');
     }
 
-    public function test_パスワードが8文字未満の場合_バリデーションメッセージが表示される(): void
+    #[TestDox('パスワードが8文字未満の場合、バリデーションメッセージが表示される')]
+    public function test_password_min_length_error_is_displayed(): void
     {
         $this->assertRegisterErrorIsShown(
             ['password' => 'pass123', 'password_confirmation' => 'pass123'],
@@ -33,7 +37,8 @@ class Id01RegisterTest extends TestCase
         );
     }
 
-    public function test_パスワードが一致しない場合_バリデーションメッセージが表示される(): void
+    #[TestDox('パスワードが一致しない場合、バリデーションメッセージが表示される')]
+    public function test_password_confirmation_mismatch_error_is_displayed(): void
     {
         $this->assertRegisterErrorIsShown(
             ['password_confirmation' => 'different-password'],
@@ -42,12 +47,14 @@ class Id01RegisterTest extends TestCase
         );
     }
 
-    public function test_パスワードが未入力の場合_バリデーションメッセージが表示される(): void
+    #[TestDox('パスワードが未入力の場合、バリデーションメッセージが表示される')]
+    public function test_password_required_error_is_displayed(): void
     {
         $this->assertRegisterErrorIsShown(['password' => ''], 'password', 'パスワードを入力してください');
     }
 
-    public function test_フォームに内容が入力されていた場合_データが正常に保存される(): void
+    #[TestDox('フォームに内容が入力されていた場合、データが正常に保存される')]
+    public function test_user_is_saved_when_form_is_valid(): void
     {
         $response = $this->post('/register', $this->validInput());
 

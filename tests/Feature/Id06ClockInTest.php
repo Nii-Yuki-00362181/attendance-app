@@ -6,6 +6,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -24,7 +25,8 @@ class Id06ClockInTest extends TestCase
         Carbon::setTestNow('2026-12-21 09:00:00');
     }
 
-    public function test_出勤ボタンが正しく機能する(): void
+    #[TestDox('出勤ボタンが正しく機能する')]
+    public function test_clock_in_button_works(): void
     {
         $user = User::factory()->create();
 
@@ -35,7 +37,8 @@ class Id06ClockInTest extends TestCase
         $this->get('/attendance')->assertSee('<p class="attendance__status--item">出勤中</p>', false);
     }
 
-    public function test_出勤は一日一回のみできる(): void
+    #[TestDox('出勤は一日一回のみできる')]
+    public function test_user_can_clock_in_only_once_a_day(): void
     {
         $user = User::factory()->create();
         AttendanceRecord::factory()->for($user)->create();
@@ -46,7 +49,8 @@ class Id06ClockInTest extends TestCase
         $response->assertDontSee(self::CLOCK_IN_BUTTON, false);
     }
 
-    public function test_出勤時刻が勤怠一覧画面で確認できる(): void
+    #[TestDox('出勤時刻が勤怠一覧画面で確認できる')]
+    public function test_clock_in_time_is_displayed_on_attendance_list(): void
     {
         $user = User::factory()->create();
 

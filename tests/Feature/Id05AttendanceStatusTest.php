@@ -6,6 +6,7 @@ use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -15,14 +16,16 @@ class Id05AttendanceStatusTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_勤務外の場合_勤怠ステータスが正しく表示される(): void
+    #[TestDox('勤務外の場合、勤怠ステータスが正しく表示される')]
+    public function test_off_duty_status_is_displayed(): void
     {
         $user = User::factory()->create();
 
         $this->assertStatusIsShown($user, '勤務外');
     }
 
-    public function test_出勤中の場合_勤怠ステータスが正しく表示される(): void
+    #[TestDox('出勤中の場合、勤怠ステータスが正しく表示される')]
+    public function test_working_status_is_displayed(): void
     {
         $user = User::factory()->create();
         AttendanceRecord::factory()->working()->for($user)->create();
@@ -30,7 +33,8 @@ class Id05AttendanceStatusTest extends TestCase
         $this->assertStatusIsShown($user, '出勤中');
     }
 
-    public function test_休憩中の場合_勤怠ステータスが正しく表示される(): void
+    #[TestDox('休憩中の場合、勤怠ステータスが正しく表示される')]
+    public function test_on_break_status_is_displayed(): void
     {
         $user = User::factory()->create();
         $attendanceRecord = AttendanceRecord::factory()->working()->for($user)->create();
@@ -39,7 +43,8 @@ class Id05AttendanceStatusTest extends TestCase
         $this->assertStatusIsShown($user, '休憩中');
     }
 
-    public function test_退勤済の場合_勤怠ステータスが正しく表示される(): void
+    #[TestDox('退勤済の場合、勤怠ステータスが正しく表示される')]
+    public function test_finished_status_is_displayed(): void
     {
         $user = User::factory()->create();
         AttendanceRecord::factory()->for($user)->create();

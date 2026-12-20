@@ -6,6 +6,7 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,8 @@ class Id09UserAttendanceListTest extends TestCase
         $this->user = User::factory()->create();
     }
 
-    public function test_自分が行った勤怠情報が全て表示されている(): void
+    #[TestDox('自分が行った勤怠情報が全て表示されている')]
+    public function test_all_own_attendance_records_are_displayed(): void
     {
         $this->createRecord('2026-12-01', '08:01:00', '17:01:00');
         $this->createRecord('2026-12-02', '08:02:00', '17:02:00');
@@ -43,7 +45,8 @@ class Id09UserAttendanceListTest extends TestCase
         $response->assertDontSee('07:07');
     }
 
-    public function test_勤怠一覧画面に遷移した際に現在の月が表示される(): void
+    #[TestDox('勤怠一覧画面に遷移した際に現在の月が表示される')]
+    public function test_current_month_is_displayed_by_default(): void
     {
         $response = $this->actingAs($this->user)->get('/attendance/list');
 
@@ -51,7 +54,8 @@ class Id09UserAttendanceListTest extends TestCase
         $response->assertSeeInOrder(['12/01(火)', '12/31(木)']);
     }
 
-    public function test_前月を押下した時に表示月の前月の情報が表示される(): void
+    #[TestDox('前月を押下した時に表示月の前月の情報が表示される')]
+    public function test_previous_month_is_displayed_when_previous_link_is_clicked(): void
     {
         $this->createRecord('2026-11-10', '08:11:00', '17:11:00');
         $this->createRecord('2026-12-10', '08:12:00', '17:12:00');
@@ -65,7 +69,8 @@ class Id09UserAttendanceListTest extends TestCase
         $response->assertDontSee('08:12');
     }
 
-    public function test_翌月を押下した時に表示月の翌月の情報が表示される(): void
+    #[TestDox('翌月を押下した時に表示月の翌月の情報が表示される')]
+    public function test_next_month_is_displayed_when_next_link_is_clicked(): void
     {
         $this->createRecord('2026-12-10', '08:12:00', '17:12:00');
         $this->createRecord('2027-01-05', '08:01:00', '17:01:00');
@@ -79,7 +84,8 @@ class Id09UserAttendanceListTest extends TestCase
         $response->assertDontSee('08:12');
     }
 
-    public function test_詳細を押下すると_その日の勤怠詳細画面に遷移する(): void
+    #[TestDox('詳細を押下すると、その日の勤怠詳細画面に遷移する')]
+    public function test_detail_link_opens_attendance_detail_of_the_day(): void
     {
         $attendanceRecord = $this->createRecord('2026-12-10', '09:00:00', '18:00:00');
         $detailUrl = url('/attendance/'.$attendanceRecord->id);

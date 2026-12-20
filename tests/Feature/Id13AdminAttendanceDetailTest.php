@@ -6,6 +6,7 @@ use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -34,7 +35,8 @@ class Id13AdminAttendanceDetailTest extends TestCase
         AttendanceBreak::factory()->for($this->attendanceRecord)->create(['break_in' => '12:00:00', 'break_out' => '12:50:00']);
     }
 
-    public function test_勤怠詳細画面に表示されるデータが選択したものになっている(): void
+    #[TestDox('勤怠詳細画面に表示されるデータが選択したものになっている')]
+    public function test_selected_attendance_is_displayed(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin/attendance/'.$this->attendanceRecord->id);
 
@@ -52,7 +54,8 @@ class Id13AdminAttendanceDetailTest extends TestCase
         $response->assertSee('id="comment">直行のため</textarea>', false);
     }
 
-    public function test_出勤時間が退勤時間より後になっている場合_エラーメッセージが表示される(): void
+    #[TestDox('出勤時間が退勤時間より後になっている場合、エラーメッセージが表示される')]
+    public function test_error_is_displayed_when_clock_in_is_after_clock_out(): void
     {
         $this->assertCorrectionErrorIsShown(
             ['new_clock_in' => '19:00', 'new_clock_out' => '18:00'],
@@ -61,7 +64,8 @@ class Id13AdminAttendanceDetailTest extends TestCase
         );
     }
 
-    public function test_休憩開始時間が退勤時間より後になっている場合_エラーメッセージが表示される(): void
+    #[TestDox('休憩開始時間が退勤時間より後になっている場合、エラーメッセージが表示される')]
+    public function test_error_is_displayed_when_break_in_is_after_clock_out(): void
     {
         $this->assertCorrectionErrorIsShown(
             ['new_break_in' => ['19:00'], 'new_break_out' => ['19:30']],
@@ -70,7 +74,8 @@ class Id13AdminAttendanceDetailTest extends TestCase
         );
     }
 
-    public function test_休憩終了時間が退勤時間より後になっている場合_エラーメッセージが表示される(): void
+    #[TestDox('休憩終了時間が退勤時間より後になっている場合、エラーメッセージが表示される')]
+    public function test_error_is_displayed_when_break_out_is_after_clock_out(): void
     {
         $this->assertCorrectionErrorIsShown(
             ['new_break_in' => ['17:00'], 'new_break_out' => ['19:00']],
@@ -79,7 +84,8 @@ class Id13AdminAttendanceDetailTest extends TestCase
         );
     }
 
-    public function test_備考欄が未入力の場合のエラーメッセージが表示される(): void
+    #[TestDox('備考欄が未入力の場合のエラーメッセージが表示される')]
+    public function test_error_is_displayed_when_comment_is_empty(): void
     {
         $this->assertCorrectionErrorIsShown(['comment' => ''], 'comment', '備考を記入してください');
     }

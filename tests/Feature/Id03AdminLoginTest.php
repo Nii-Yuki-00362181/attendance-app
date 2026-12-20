@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 /**
@@ -20,7 +21,8 @@ class Id03AdminLoginTest extends TestCase
         User::factory()->admin()->create(['email' => 'admin@example.com', 'password' => 'password']);
     }
 
-    public function test_メールアドレスが未入力の場合_バリデーションメッセージが表示される(): void
+    #[TestDox('メールアドレスが未入力の場合、バリデーションメッセージが表示される')]
+    public function test_email_required_error_is_displayed(): void
     {
         $this->assertAdminLoginErrorIsShown(
             ['email' => '', 'password' => 'password'],
@@ -29,7 +31,8 @@ class Id03AdminLoginTest extends TestCase
         );
     }
 
-    public function test_パスワードが未入力の場合_バリデーションメッセージが表示される(): void
+    #[TestDox('パスワードが未入力の場合、バリデーションメッセージが表示される')]
+    public function test_password_required_error_is_displayed(): void
     {
         $this->assertAdminLoginErrorIsShown(
             ['email' => 'admin@example.com', 'password' => ''],
@@ -38,7 +41,8 @@ class Id03AdminLoginTest extends TestCase
         );
     }
 
-    public function test_登録内容と一致しない場合_バリデーションメッセージが表示される(): void
+    #[TestDox('登録内容と一致しない場合、バリデーションメッセージが表示される')]
+    public function test_error_is_displayed_when_credentials_do_not_match(): void
     {
         $this->assertAdminLoginErrorIsShown(
             ['email' => 'wrong@example.com', 'password' => 'password'],

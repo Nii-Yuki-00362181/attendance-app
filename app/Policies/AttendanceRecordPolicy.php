@@ -22,4 +22,20 @@ class AttendanceRecordPolicy
     {
         return $attendanceRecord->user_id === $user->id;
     }
+
+    /**
+     * 一般ユーザーは自分の勤怠だけ更新できる。
+     */
+    public function update(User $user, AttendanceRecord $attendanceRecord): bool
+    {
+        return $attendanceRecord->user_id === $user->id;
+    }
+
+    /**
+     * 一般ユーザーは自分の勤怠だけ削除できる。
+     */
+    public function delete(User $user, AttendanceRecord $attendanceRecord): bool
+    {
+        return $attendanceRecord->user_id === $user->id;
+    }
 }

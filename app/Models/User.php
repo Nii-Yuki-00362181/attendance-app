@@ -39,11 +39,21 @@ class User extends Authenticatable implements MustVerifyEmail
         'admin_status' => 'boolean',
     ];
 
+    /**
+     * ユーザーの勤怠。
+     *
+     * @return HasMany<AttendanceRecord>
+     */
     public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);
     }
 
+    /**
+     * ユーザーが行った修正申請。
+     *
+     * @return HasMany<Application>
+     */
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
@@ -51,6 +61,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * 当日の勤怠から勤務ステータス（勤務外 / 出勤中 / 休憩中 / 退勤済）を返す。
+     *
+     * @return Attribute<string, never>
      */
     protected function attendanceStatus(): Attribute
     {

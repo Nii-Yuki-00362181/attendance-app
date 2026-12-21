@@ -14,7 +14,10 @@ use Illuminate\View\View;
 class AttendanceController extends Controller
 {
     /**
-     * 勤怠登録（打刻）画面を表示する。
+     * 勤怠登録（打刻）画面を、現在の日時とログインユーザーの勤務ステータスとあわせて表示する。
+     *
+     * @param  Request  $request  ログインユーザーを含むリクエスト
+     * @return View 勤怠登録画面
      */
     public function index(Request $request): View
     {
@@ -26,7 +29,10 @@ class AttendanceController extends Controller
     }
 
     /**
-     * 現在のステータスで許される打刻だけを記録する。
+     * 出勤・休憩入・休憩戻・退勤のうち、現在のステータスで許される打刻だけを分単位の時刻で記録する。
+     *
+     * @param  StampRequest  $request  打刻の種類（action）を含むリクエスト
+     * @return RedirectResponse 勤怠登録画面へのリダイレクト
      */
     public function store(StampRequest $request): RedirectResponse
     {
@@ -50,7 +56,11 @@ class AttendanceController extends Controller
     }
 
     /**
-     * 自分の月次勤怠一覧を表示する。
+     * ログインユーザーの月次勤怠一覧を表示する。
+     *
+     * @param  Request  $request  表示月（?date=YYYY-MM、省略時は当月）を含むリクエスト
+     * @param  AttendanceListService  $attendanceListService  一覧の行データの作成
+     * @return View 勤怠一覧画面
      */
     public function list(Request $request, AttendanceListService $attendanceListService): View
     {
@@ -64,6 +74,9 @@ class AttendanceController extends Controller
         ]);
     }
 
+    /**
+     * 勤怠の休憩のうち、休憩戻がまだの休憩を返す。
+     */
     private function ongoingBreak(AttendanceRecord $attendanceRecord): AttendanceBreak
     {
         return $attendanceRecord->breaks->first(fn (AttendanceBreak $break): bool => $break->break_out === null);

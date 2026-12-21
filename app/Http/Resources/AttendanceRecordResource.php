@@ -14,6 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class AttendanceRecordResource extends JsonResource
 {
     /**
+     * 勤怠を JSON にする。関連は eager load されているものだけ含める。
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

@@ -12,7 +12,10 @@ use Illuminate\View\View;
 class AttendanceController extends Controller
 {
     /**
-     * 指定日（既定は今日）の全一般ユーザーの勤怠一覧を表示する。
+     * 指定日（既定は今日）の全一般ユーザーの勤怠一覧を表示する。休憩は eager load して N+1 を防ぐ。
+     *
+     * @param  Request  $request  表示日（?date=YYYY-MM-DD）を含むリクエスト
+     * @return View 日次勤怠一覧画面
      */
     public function index(Request $request): View
     {

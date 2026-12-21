@@ -12,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
+     * ユーザーを id・name の JSON にする。
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

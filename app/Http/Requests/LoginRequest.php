@@ -6,11 +6,19 @@ use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 
 class LoginRequest extends FortifyLoginRequest
 {
+    /**
+     * 誰でもリクエストできる（ログインの要否はルートのミドルウェアで判定する）。
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * ログイン（一般ユーザー・管理者）の入力のバリデーションルールを返す。
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -19,6 +27,11 @@ class LoginRequest extends FortifyLoginRequest
         ];
     }
 
+    /**
+     * ログイン（一般ユーザー・管理者）のバリデーションエラーメッセージを返す。
+     *
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [

@@ -12,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class AttendanceBreakResource extends JsonResource
 {
     /**
+     * 休憩を id・break_in・break_out の JSON にする。
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

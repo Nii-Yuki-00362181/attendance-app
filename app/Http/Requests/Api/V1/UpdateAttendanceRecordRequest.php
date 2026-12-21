@@ -41,6 +41,9 @@ class UpdateAttendanceRecordRequest extends StoreAttendanceRecordRequest
         ];
     }
 
+    /**
+     * clock_out の after ルールで比べる相手を返す。clock_in を送信した場合はその値、しない場合は既存の出勤時刻。
+     */
     private function comparisonClockIn(AttendanceRecord $attendanceRecord): string
     {
         return $this->has('clock_in') ? 'clock_in' : $attendanceRecord->clock_in;

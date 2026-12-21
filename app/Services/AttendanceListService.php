@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AttendanceRecord;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -21,7 +22,7 @@ class AttendanceListService
             ->keyBy(fn (AttendanceRecord $attendanceRecord): string => $attendanceRecord->date->toDateString());
 
         return collect(CarbonPeriod::create($month->copy()->startOfMonth(), $month->copy()->endOfMonth()))
-            ->map(function ($date) use ($recordsByDate): array {
+            ->map(function (CarbonInterface $date) use ($recordsByDate): array {
                 $attendanceRecord = $recordsByDate->get($date->toDateString());
 
                 return [
@@ -94,6 +95,9 @@ class AttendanceListService
         return (int) $hours.':'.$minutes;
     }
 
+    /**
+     * 'HH:MM:SS' の時刻を画面表示用の 'HH:MM' にする。null は空文字。
+     */
     private function formatTime(?string $time): string
     {
         return $time === null ? '' : substr($time, 0, 5);

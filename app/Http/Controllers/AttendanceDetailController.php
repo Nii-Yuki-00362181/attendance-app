@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AttendanceCorrectionRequest;
 use App\Models\Application;
+use App\Models\ApplicationBreak;
+use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +18,10 @@ class AttendanceDetailController extends Controller
     /**
      * 勤怠詳細画面を表示する。
      * 管理者には実際の勤怠を、一般ユーザーには承認待ちの申請があれば申請中の内容を閲覧専用で表示する。
+     *
+     * @param  Request  $request  ログインユーザーを含むリクエスト
+     * @param  int  $id  勤怠 ID
+     * @return View 管理者は admin-detail、一般ユーザーは user-detail
      */
     public function show(Request $request, int $id): View
     {
@@ -38,6 +44,10 @@ class AttendanceDetailController extends Controller
     /**
      * 管理者は勤怠を直接修正し、一般ユーザーは修正申請（承認待ち）を作成する。
      * 一般ユーザーは、承認待ちの申請がすでにある場合は申請できない。
+     *
+     * @param  AttendanceCorrectionRequest  $request  修正後の出勤・退勤・休憩・備考
+     * @param  int  $id  勤怠 ID
+     * @return RedirectResponse 勤怠詳細画面へのリダイレクト
      */
     public function update(AttendanceCorrectionRequest $request, int $id): RedirectResponse
     {
@@ -118,12 +128,15 @@ class AttendanceDetailController extends Controller
     }
 
     /**
+     * 休憩（実際の休憩または申請中の休憩）を、Blade に渡す 'HH:MM' の配列にする。
+     *
+     * @param  Collection<int, AttendanceBreak|ApplicationBreak>  $breaks
      * @return array<int, array{break_in: string, break_out: string}>
      */
     private function formatBreaks(Collection $breaks): array
     {
         return $breaks
-            ->map(fn ($break): array => [
+            ->map(fn (AttendanceBreak|ApplicationBreak $break): array => [
                 'break_in' => $this->formatTime($break->break_in),
                 'break_out' => $this->formatTime($break->break_out),
             ])
@@ -131,6 +144,9 @@ class AttendanceDetailController extends Controller
             ->all();
     }
 
+    /**
+     * 'HH:MM:SS' の時刻を画面表示用の 'HH:MM' にする。null は空文字。
+     */
     private function formatTime(?string $time): string
     {
         return $time === null ? '' : substr($time, 0, 5);

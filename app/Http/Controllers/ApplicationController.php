@@ -11,6 +11,9 @@ class ApplicationController extends Controller
 {
     /**
      * 申請一覧画面を表示する。管理者には全ユーザーの申請、一般ユーザーには自分の申請を表示する。
+     *
+     * @param  Request  $request  ログインユーザーを含むリクエスト
+     * @return View 管理者は admin-application-list、一般ユーザーは user-application-list
      */
     public function index(Request $request): View
     {
@@ -42,7 +45,11 @@ class ApplicationController extends Controller
     }
 
     /**
-     * 申請一覧の「詳細」から、その申請の勤怠詳細へ遷移させる。
+     * 申請一覧の「詳細」から、その申請の勤怠詳細へ遷移させる。他ユーザーの申請は 404。
+     *
+     * @param  Request  $request  ログインユーザーを含むリクエスト
+     * @param  int  $id  修正申請 ID
+     * @return RedirectResponse 勤怠詳細画面へのリダイレクト
      */
     public function show(Request $request, int $id): RedirectResponse
     {

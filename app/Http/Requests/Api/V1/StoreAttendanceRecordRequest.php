@@ -7,6 +7,9 @@ use Illuminate\Validation\Rule;
 
 class StoreAttendanceRecordRequest extends FormRequest
 {
+    /**
+     * 誰でもリクエストできる（ログインの要否はルートのミドルウェアで判定する）。
+     */
     public function authorize(): bool
     {
         return true;
@@ -32,6 +35,8 @@ class StoreAttendanceRecordRequest extends FormRequest
     }
 
     /**
+     * 勤怠登録APIのバリデーションエラーメッセージを返す。
+     *
      * @return array<string, string>
      */
     public function messages(): array

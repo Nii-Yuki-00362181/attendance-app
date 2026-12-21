@@ -16,6 +16,8 @@ class StaffController extends Controller
 {
     /**
      * 全一般ユーザーの氏名・メールアドレスの一覧を表示する。
+     *
+     * @return View スタッフ一覧画面
      */
     public function index(): View
     {
@@ -25,7 +27,12 @@ class StaffController extends Controller
     }
 
     /**
-     * 指定スタッフの月次勤怠一覧を表示する。
+     * 指定スタッフの月次勤怠一覧を表示する。管理者の ID は 404。
+     *
+     * @param  Request  $request  表示月（?date=YYYY-MM、省略時は当月）を含むリクエスト
+     * @param  AttendanceListService  $attendanceListService  一覧の行データの作成
+     * @param  int  $id  スタッフ（一般ユーザー）の ID
+     * @return View スタッフ別勤怠一覧画面
      */
     public function attendance(Request $request, AttendanceListService $attendanceListService, int $id): View
     {
@@ -44,6 +51,10 @@ class StaffController extends Controller
     /**
      * 指定スタッフの指定月の勤怠一覧を CSV でダウンロードさせる。
      * Excel で開いても文字化けしないよう先頭に UTF-8 の BOM を付け、日本語のファイル名を扱えない環境向けに英数字の代替名も付ける。
+     *
+     * @param  ExportRequest  $request  スタッフの ID（user_id）と年月（year_month）
+     * @param  AttendanceListService  $attendanceListService  CSV の行データの作成
+     * @return StreamedResponse CSV ファイルのダウンロード
      */
     public function export(ExportRequest $request, AttendanceListService $attendanceListService): StreamedResponse
     {

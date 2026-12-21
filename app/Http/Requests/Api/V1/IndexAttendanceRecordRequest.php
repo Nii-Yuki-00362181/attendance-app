@@ -6,12 +6,17 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class IndexAttendanceRecordRequest extends FormRequest
 {
+    /**
+     * 誰でもリクエストできる（ログインの要否はルートのミドルウェアで判定する）。
+     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
+     * 勤怠一覧API の検索条件の入力のバリデーションルールを返す。
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -26,6 +31,8 @@ class IndexAttendanceRecordRequest extends FormRequest
     }
 
     /**
+     * 勤怠一覧API の検索条件のバリデーションエラーメッセージを返す。
+     *
      * @return array<string, string>
      */
     public function messages(): array

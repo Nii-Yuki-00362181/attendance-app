@@ -16,16 +16,16 @@ class RedirectIfAuthenticated
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
-        $guards = empty($guards) ? [null] : $guards;
+        // null は既定のガードを表すため、ログイン済みのガードが無いときの値には false を使う
+        $authenticatedGuard = collect(empty($guards) ? [null] : $guards)
+            ->first(fn (?string $guard): bool => Auth::guard($guard)->check(), false);
 
-        foreach ($guards as $guard) {
-            if (Auth::guard($guard)->check()) {
-                return Auth::guard($guard)->user()->admin_status
-                    ? redirect('/admin/attendance/list')
-                    : redirect('/attendance');
-            }
+        if ($authenticatedGuard === false) {
+            return $next($request);
         }
 
-        return $next($request);
+        return Auth::guard($authenticatedGuard)->user()->admin_status
+            ? redirect('/admin/attendance/list')
+            : redirect('/attendance');
     }
 }

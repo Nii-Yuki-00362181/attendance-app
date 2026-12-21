@@ -107,7 +107,10 @@ class AttendanceReportService
     }
 
     /**
+     * 勤怠の労働時間の合計を返す。
+     *
      * @param  Collection<int, AttendanceRecord>  $records
+     * @return int 労働時間の合計（分）
      */
     private function totalWorkMinutes(Collection $records): int
     {
@@ -115,7 +118,10 @@ class AttendanceReportService
     }
 
     /**
+     * 勤怠ごとに1日8時間を超えた分を合計して返す。
+     *
      * @param  Collection<int, AttendanceRecord>  $records
+     * @return int 残業時間の合計（分）
      */
     private function totalOvertimeMinutes(Collection $records): int
     {

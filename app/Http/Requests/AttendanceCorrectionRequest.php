@@ -14,11 +14,19 @@ class AttendanceCorrectionRequest extends FormRequest
 
     private const BREAK_OUT_ERROR = '休憩時間もしくは退勤時間が不適切な値です';
 
+    /**
+     * 誰でもリクエストできる（ログインの要否はルートのミドルウェアで判定する）。
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * 勤怠の修正（一般ユーザーの修正申請・管理者の直接修正）の入力のバリデーションルールを返す。
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -32,6 +40,11 @@ class AttendanceCorrectionRequest extends FormRequest
         ];
     }
 
+    /**
+     * 勤怠の修正（一般ユーザーの修正申請・管理者の直接修正）のバリデーションエラーメッセージを返す。
+     *
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [

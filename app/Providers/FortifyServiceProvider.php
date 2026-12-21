@@ -25,6 +25,9 @@ use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 
 class FortifyServiceProvider extends ServiceProvider
 {
+    /**
+     * ログインの FormRequest と、ログイン・ログアウト・メール認証後のレスポンスを独自のものに差し替える。
+     */
     public function register(): void
     {
         $this->app->bind(FortifyLoginRequest::class, LoginRequest::class);
@@ -34,6 +37,9 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(VerifyEmailResponseContract::class, VerifyEmailResponse::class);
     }
 
+    /**
+     * 会員登録の処理、各画面の View、ログイン時の認証（一般・管理者の判定）、ログイン試行の回数制限を設定する。
+     */
     public function boot(): void
     {
         Fortify::createUsersUsing(CreateNewUser::class);

@@ -16,6 +16,11 @@ class ApplicationBreak extends Model
         'break_out',
     ];
 
+    /**
+     * この休憩を含む修正申請。
+     *
+     * @return BelongsTo<Application, ApplicationBreak>
+     */
     public function application(): BelongsTo
     {
         return $this->belongsTo(Application::class);

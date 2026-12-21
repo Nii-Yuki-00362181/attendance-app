@@ -12,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ApplicationResource extends JsonResource
 {
     /**
+     * 修正申請を JSON にする。時刻は保存されている HH:MM:SS のまま返す。
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

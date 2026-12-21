@@ -33,31 +33,59 @@ class Application extends Model
         'approved_at' => 'datetime',
     ];
 
+    /**
+     * 申請対象の勤怠。
+     *
+     * @return BelongsTo<AttendanceRecord, Application>
+     */
     public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);
     }
 
+    /**
+     * 申請したユーザー。
+     *
+     * @return BelongsTo<User, Application>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * 申請された修正後の休憩。
+     *
+     * @return HasMany<ApplicationBreak>
+     */
     public function proposalBreaks(): HasMany
     {
         return $this->hasMany(ApplicationBreak::class);
     }
 
+    /**
+     * 承認待ちかどうかを返す。
+     */
     public function isPending(): bool
     {
         return $this->status === self::STATUS_PENDING;
     }
 
+    /**
+     * 申請された出勤時刻を画面表示用の 'HH:MM' で返す。
+     *
+     * @return Attribute<string|null, never>
+     */
     protected function newClockIn(): Attribute
     {
         return Attribute::get(fn (?string $value): ?string => $value === null ? null : substr($value, 0, 5));
     }
 
+    /**
+     * 申請された退勤時刻を画面表示用の 'HH:MM' で返す。
+     *
+     * @return Attribute<string|null, never>
+     */
     protected function newClockOut(): Attribute
     {
         return Attribute::get(fn (?string $value): ?string => $value === null ? null : substr($value, 0, 5));
@@ -65,12 +93,19 @@ class Application extends Model
 
     /**
      * 画面表示用の承認状態（承認待ち / 承認済み）を返す。
+     *
+     * @return Attribute<string, never>
      */
     protected function approvalStatus(): Attribute
     {
         return Attribute::get(fn (): string => $this->isPending() ? '承認待ち' : '承認済み');
     }
 
+    /**
+     * 申請日時（申請を作成した日時）を返す。
+     *
+     * @return Attribute<Carbon|null, never>
+     */
     protected function applicationDate(): Attribute
     {
         return Attribute::get(fn (): ?Carbon => $this->created_at);

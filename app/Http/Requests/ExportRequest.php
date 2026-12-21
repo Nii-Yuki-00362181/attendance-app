@@ -7,12 +7,17 @@ use Illuminate\Validation\Rule;
 
 class ExportRequest extends FormRequest
 {
+    /**
+     * 誰でもリクエストできる（ログインの要否はルートのミドルウェアで判定する）。
+     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
+     * CSV 出力の入力のバリデーションルールを返す。
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -24,6 +29,8 @@ class ExportRequest extends FormRequest
     }
 
     /**
+     * CSV 出力のバリデーションエラーメッセージを返す。
+     *
      * @return array<string, string>
      */
     public function messages(): array

@@ -144,7 +144,7 @@ Docker が使える環境で、次の手順を順に実行してください。
 | PUT / PATCH | /api/v1/attendance-records/{id} | Sanctum トークン（本人または管理者） |
 | DELETE      | /api/v1/attendance-records/{id} | Sanctum トークン（本人または管理者） |
 
-API のトークンは、`./vendor/bin/sail artisan tinker` を実行してから、次のコードを入力すると発行できます。
+API のトークンは、`sail artisan tinker` を実行してから、次のコードを入力すると発行できます。
 
 ```php
 \App\Models\User::where('email', 'user1@example.com')->first()->createToken('api')->plainTextToken;

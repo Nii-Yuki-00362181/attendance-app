@@ -107,7 +107,7 @@ Docker が使える環境で、次の手順を順に実行してください。
 
 - 開発環境：http://localhost/
 - phpMyAdmin：http://localhost:8080/
-- Mailpit：http://localhost:8025/（会員登録したときの認証メールはここに届きます）
+- Mailpit：http://localhost:8025/ （会員登録したときの認証メールはここに届きます）
 
 **一般ユーザー**
 

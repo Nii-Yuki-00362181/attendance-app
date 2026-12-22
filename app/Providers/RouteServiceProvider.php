@@ -11,16 +11,14 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * The path to your application's "home" route.
-     *
-     * Typically, users are redirected here after authentication.
+     * ログイン済みのユーザーを戻すホームのパス。
      *
      * @var string
      */
     public const HOME = '/attendance';
 
     /**
-     * Define your route model bindings, pattern filters, and other route configuration.
+     * API のレート制限とルートファイルを登録する。
      */
     public function boot(): void
     {

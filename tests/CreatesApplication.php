@@ -8,7 +8,7 @@ use Illuminate\Foundation\Application;
 trait CreatesApplication
 {
     /**
-     * Creates the application.
+     * テスト用にアプリケーションを生成する。
      */
     public function createApplication(): Application
     {

@@ -1,66 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# coachtech 勤怠管理アプリ
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+一般ユーザーの打刻・勤怠確認・修正申請と、管理者による勤怠管理・申請承認を行う勤怠管理アプリです。
 
-## About Laravel
+## 使用技術
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2
+- Laravel 10.x
+- MySQL 8.4
+- Laravel Sail（Docker）
+- Laravel Fortify（認証・メール認証）
+- Laravel Sanctum（API 認証）
+- Mailpit（開発用メールサーバー）
+- phpMyAdmin
+- Vite
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 環境構築
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Docker が使える環境で、次の手順を順に実行してください。
 
-## Learning Laravel
+1. リポジトリをクローンする
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+   ```bash
+   git clone https://github.com/Nii-Yuki-00362181/attendance-app.git
+   cd attendance-app
+   ```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+2. Composer の依存パッケージをインストールする（`vendor/` が無いため Docker で実行します）
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```bash
+   docker run --rm \
+     -u "$(id -u):$(id -g)" \
+     -v "$(pwd):/var/www/html" -w /var/www/html \
+     -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
+     laravelsail/php82-composer:latest \
+     composer install
+   ```
 
-## Laravel Sponsors
+3. `.env` を作成する
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ```bash
+   cp .env.example .env
+   ```
 
-### Premium Partners
+   `.env.example` には、次のデータベースとメールの設定が入っています。
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=mysql
+   DB_PORT=3306
+   DB_DATABASE=laravel
+   DB_USERNAME=sail
+   DB_PASSWORD=password
 
-## Contributing
+   MAIL_MAILER=smtp
+   MAIL_HOST=mailpit
+   MAIL_PORT=1025
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. コンテナを起動し、アプリを初期化する
 
-## Code of Conduct
+   ```bash
+   ./vendor/bin/sail up -d
+   ./vendor/bin/sail artisan key:generate
+   ./vendor/bin/sail artisan migrate --seed
+   ./vendor/bin/sail npm install
+   ./vendor/bin/sail npm run dev
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   Apple Silicon（M1〜M4 など）の Mac では、`compose.yaml` の `mysql` サービスに `platform: 'linux/amd64'` を追記してから起動してください。
 
-## Security Vulnerabilities
+## ER 図
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+![ER図](er.png)
 
-## License
+## URL
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 開発環境
+
+| 名称 | URL |
+|---|---|
+| アプリ | http://localhost |
+| phpMyAdmin | http://localhost:8080 |
+| Mailpit | http://localhost:8025 |
+
+### 一般ユーザー
+
+| 画面 | パス |
+|---|---|
+| 会員登録 | /register |
+| ログイン | /login |
+| メール認証誘導 | /email/verify |
+| 勤怠登録（打刻） | /attendance |
+| 勤怠一覧 | /attendance/list |
+| 勤怠詳細 | /attendance/detail/{id}（/attendance/{id} でも表示） |
+| 申請一覧 | /stamp_correction_request/list |
+| マイ勤怠レポート | /attendance/report |
+
+### 管理者
+
+| 画面 | パス |
+|---|---|
+| ログイン | /admin/login |
+| 勤怠一覧（日次） | /admin/attendance/list |
+| 勤怠詳細 | /admin/attendance/{id} |
+| スタッフ一覧 | /admin/staff/list |
+| スタッフ別勤怠一覧（CSV 出力あり） | /admin/attendance/staff/{id} |
+| 申請一覧 | /stamp_correction_request/list |
+| 修正申請承認 | /stamp_correction_request/approve/{attendance_correct_request_id} |
+
+### 公開 API（プレフィックス `/api/v1`）
+
+| メソッド | パス | 認証 | 内容 |
+|---|---|---|---|
+| GET | /api/v1/attendance-records | 不要 | 勤怠一覧（`user_id`・`date`・`month`・`per_page` で絞り込み） |
+| GET | /api/v1/attendance-records/{id} | 不要 | 勤怠詳細 |
+| POST | /api/v1/attendance-records | Bearer トークン | 勤怠登録 |
+| PUT / PATCH | /api/v1/attendance-records/{id} | Bearer トークン | 勤怠更新（本人または管理者） |
+| DELETE | /api/v1/attendance-records/{id} | Bearer トークン | 勤怠削除（本人または管理者） |
+
+## ログイン情報
+
+シーダー（`migrate --seed`）で次のユーザーが作成されます。全員メール認証済みです。
+
+| 種別 | メールアドレス | パスワード | ログイン画面 |
+|---|---|---|---|
+| 管理者 | user3@example.com | password | /admin/login |
+| 一般ユーザー | user1@example.com | password | /login |
+| 一般ユーザー | user2@example.com | password | /login |
+
+- 一般ユーザーは `/login`、管理者は `/admin/login` からのみログインできます。
+- user1 には、マイ勤怠レポートの確認用の勤怠データが入っています。
+- user2 には、申請一覧・承認画面の確認用の修正申請が入っています。
+
+## テストの実行
+
+テストはテスト用データベース `testing` で実行されます。このデータベースは MySQL コンテナの初回起動時に自動で作成されます。
+
+```bash
+./vendor/bin/sail artisan test
+```
+
+テスト内容を日本語の一覧で確認したい場合は、次のコマンドを使います。
+
+```bash
+./vendor/bin/sail exec laravel.test vendor/bin/phpunit --testdox
+```
+
+## API トークンの発行
+
+POST・PUT・PATCH・DELETE の API には Sanctum のトークンが必要です。tinker で発行します。
+
+```bash
+./vendor/bin/sail artisan tinker
+```
+
+```php
+\App\Models\User::where('email', 'user1@example.com')->first()->createToken('api')->plainTextToken;
+```
+
+表示された文字列をトークンとして、`Authorization` ヘッダーに付けてリクエストします。
+
+```bash
+curl -X POST http://localhost/api/v1/attendance-records \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer {発行したトークン}" \
+  -H "Content-Type: application/json" \
+  -d '{"date": "2025-01-05", "clock_in": "09:00:00", "clock_out": "18:00:00"}'
+```

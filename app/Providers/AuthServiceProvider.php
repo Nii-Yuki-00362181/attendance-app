@@ -2,25 +2,19 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
 {
     /**
-     * The model to policy mappings for the application.
+     * モデルとポリシーの対応。命名規則による自動検出を使うため空にしている。
      *
      * @var array<class-string, class-string>
      */
-    protected $policies = [
-        //
-    ];
+    protected $policies = [];
 
     /**
-     * Register any authentication / authorization services.
+     * 認証・認可のサービスを登録する。
      */
-    public function boot(): void
-    {
-        //
-    }
+    public function boot(): void {}
 }
